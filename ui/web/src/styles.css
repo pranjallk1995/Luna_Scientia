@@ -652,6 +652,28 @@ a {
   background: var(--lv-control) url("/logo.png") center / 4.5rem no-repeat;
 }
 
+/* An empty cover offers to draw one: a button over the cover, beside the card's link rather than inside it. */
+.le-card-item {
+  position: relative;
+}
+
+.le-cover-draw {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 3 / 2;
+  padding-bottom: 1rem;
+  pointer-events: none;
+}
+
+.le-cover-draw .lv-button {
+  pointer-events: auto;
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  font-size: var(--luna-text-small);
+}
+
 .le-meta {
   margin: 0;
   color: var(--lv-muted);

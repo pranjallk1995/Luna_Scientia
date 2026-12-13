@@ -12,7 +12,13 @@ import { useToast } from "./Toasts";
  * Draw an entry's picture with Luna Sentia's image model, on this machine: in the background (a few minutes), in the
  * look every entry's picture shares, then stored in Luna Visia and shown on the entry.
  */
-export function DrawPicture({ entryId, title, hasPicture }: { entryId: string; title: string; hasPicture: boolean }) {
+export function DrawPicture({ entryId, title, hasPicture, onCover = false }: {
+  entryId: string;
+  title: string;
+  hasPicture: boolean;
+  /** On a library card's empty cover: a labelled button there, instead of the reader's icon button. */
+  onCover?: boolean;
+}) {
   const toast = useToast();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -65,10 +71,19 @@ export function DrawPicture({ entryId, title, hasPicture }: { entryId: string; t
 
   return (
     <>
-      <button className="lv-icon-button" type="button" aria-label={label} title={label} disabled={drawing !== null}
-        aria-busy={drawing !== null} onClick={() => setOpen(true)}>
-        {drawing ? <span className="lv-busy-dot" /> : <Sparkles size={17} />}
-      </button>
+      {onCover ? (
+        <span className="le-cover-draw">
+          <button className="lv-button" type="button" title={label} disabled={drawing !== null} aria-busy={drawing !== null}
+            onClick={() => setOpen(true)}>
+            {drawing ? <span className="lv-busy-dot" /> : <Sparkles size={15} />} {drawing ? "Drawing…" : "Draw a picture"}
+          </button>
+        </span>
+      ) : (
+        <button className="lv-icon-button" type="button" aria-label={label} title={label} disabled={drawing !== null}
+          aria-busy={drawing !== null} onClick={() => setOpen(true)}>
+          {drawing ? <span className="lv-busy-dot" /> : <Sparkles size={17} />}
+        </button>
+      )}
       {open && (
         <Dialog title={hasPicture ? "Draw a new picture" : "Draw a picture"} onClose={() => setOpen(false)}>
           <form className="lv-form" onSubmit={start}>

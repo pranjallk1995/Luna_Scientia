@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SORTS, useEntries, useSearch, useTags, type Kind, type Sort } from "../api";
 import { byEntry, KIND_NAMES, shortDate } from "../format";
 import { messageOf, remember, remembered } from "../lib";
+import { DrawPicture } from "./DrawPicture";
 import { Pager } from "./Pager";
 import { Tags } from "./Tags";
 
@@ -85,7 +86,7 @@ export function Library({ kind, state, onChange }: Props) {
           {found.data?.results.length === 0 && <p className="lv-alert">Nothing stored matches that.</p>}
           <ul className="le-grid">
             {byEntry(found.data?.results ?? []).map((hits) => (
-              <li key={hits[0].entry_id}>
+              <li className="le-card-item" key={hits[0].entry_id}>
                 <a className="le-card" href={`#/entry/${hits[0].entry_id}`}>
                   <Cover url={hits[0].image_url} />
                   <h2>{hits[0].title}</h2>
@@ -97,6 +98,7 @@ export function Library({ kind, state, onChange }: Props) {
                   ))}
                   <p className="le-meta le-foot">{KIND_NAMES[hits[0].kind]} · {shortDate(hits[0].updated_at)}</p>
                 </a>
+                {!hits[0].image_url && <DrawPicture entryId={hits[0].entry_id} title={hits[0].title} hasPicture={false} onCover />}
               </li>
             ))}
           </ul>
@@ -113,7 +115,7 @@ export function Library({ kind, state, onChange }: Props) {
           )}
           <ul className="le-grid">
             {list.data?.entries.map((entry) => (
-              <li key={entry.entry_id}>
+              <li className="le-card-item" key={entry.entry_id}>
                 <a className="le-card" href={`#/entry/${entry.entry_id}`}>
                   <Cover url={entry.image_url} />
                   <h2>{entry.title}</h2>
@@ -121,6 +123,7 @@ export function Library({ kind, state, onChange }: Props) {
                   <Tags tags={entry.tags} limit={3} />
                   <p className="le-meta le-foot">{KIND_NAMES[entry.kind]} · {shortDate(entry.updated_at)}</p>
                 </a>
+                {!entry.image_url && <DrawPicture entryId={entry.entry_id} title={entry.title} hasPicture={false} onCover />}
               </li>
             ))}
           </ul>
