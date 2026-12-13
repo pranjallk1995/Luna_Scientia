@@ -240,6 +240,8 @@ function NoteEditor({ note, onClose }: { note: Note; onClose: () => void }) {
   useEffect(() => {
     // The editor owns its text once open: setting it again on every save would move the cursor.
     if (box.current) box.current.innerHTML = note.content;
+    // New lines become paragraphs, not the browser's default divs.
+    document.execCommand("defaultParagraphSeparator", false, "p");
     if (!note.title && !note.content) box.current?.focus();
   }, []);
 

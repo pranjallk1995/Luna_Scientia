@@ -29,6 +29,8 @@ class CleaningTest(unittest.TestCase):
     def test_plain_text_keeps_one_line_per_block(self):
         self.assertEqual(plain_text("<h1>Title</h1><p>A &amp; B&nbsp;here</p><ul><li>x &lt; y</li></ul>"),
                          "Title\nA & B here\nx < y")
+        self.assertEqual(plain_text("Shopping<div><ul><li>beakers</li><li>pipettes</li></ul><div><b>Bold</b></div></div>"),
+                         "Shopping\nbeakers\npipettes\nBold")
 
 
 class ServiceTest(unittest.TestCase):

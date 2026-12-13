@@ -3,6 +3,7 @@
 The editor sends HTML; only a small set of formatting tags survives, so a note can never carry a script.
 """
 
+import re
 from typing import Any
 from uuid import UUID
 
@@ -19,6 +20,7 @@ TAGS = {
     "h1", "h2", "h3", "ul", "ol", "li", "a", "hr", "sub", "sup",
 }
 ATTRIBUTES = {"a": {"href", "title"}}
+OPENING_BLOCK = re.compile(r"<(p|div|li|h[1-3]|ul|ol|blockquote|pre)[\s>]", re.IGNORECASE)
 BLOCKS = ("</p>", "</div>", "</li>", "</h1>", "</h2>", "</h3>", "</blockquote>", "</pre>", "<br>")
 
 
@@ -27,7 +29,11 @@ def clean(html: str) -> str:
 
 
 def plain_text(html: str) -> str:
-    """The words of a note, one line per block, for its preview and for finding it."""
+    """The words of a note, one line per block, for its preview and for finding it.
+
+    A block starts a line as well as ending one: browsers put the first line of a note outside any block.
+    """
+    html = OPENING_BLOCK.sub(lambda match: f"\n{match.group(0)}", html)
     for block in BLOCKS:
         html = html.replace(block, f"{block}\n")
     text = nh3.clean(html, tags=set())
