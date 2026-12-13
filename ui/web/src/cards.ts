@@ -14,10 +14,10 @@ function wrap(nodes: Node[], at: number): Node[] {
     if (depth === at) {
       body = [];
       out.push({
-        type: "element", tagName: "details", properties: { className: ["le-card-section"] },
+        type: "element", tagName: "details", properties: { className: ["ls-card-section"] },
         children: [
           { type: "element", tagName: "summary", properties: {}, children: [node] },
-          { type: "element", tagName: "div", properties: { className: ["le-card-body"] }, children: body },
+          { type: "element", tagName: "div", properties: { className: ["ls-card-body"] }, children: body },
         ],
       });
     } else (body ?? out).push(node);
@@ -53,11 +53,11 @@ export function mark(nodes: Node[]): void {
   let section = "";
   for (const node of nodes) {
     if (level(node)) section = textOf(node).trim();
-    else if (node.tagName === "ul" && (section === "Key points" || section === "Recap")) style(node, "le-points");
+    else if (node.tagName === "ul" && (section === "Key points" || section === "Recap")) style(node, "ls-points");
     else if (node.tagName === "p") {
       const inside = (node.children ?? []).filter((child) => !isBlank(child));
-      if (section === "Questions and answers" && inside.length === 1 && inside[0].tagName === "strong") style(node, "le-question");
-      else if (/^Sources: \[\d/.test(textOf(node))) style(node, "le-sources");
+      if (section === "Questions and answers" && inside.length === 1 && inside[0].tagName === "strong") style(node, "ls-question");
+      else if (/^Sources: \[\d/.test(textOf(node))) style(node, "ls-sources");
     }
   }
 }

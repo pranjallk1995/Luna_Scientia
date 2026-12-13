@@ -9,7 +9,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from app.core.config import AppConfig
-from app.services.application import KINDS, EurekiaService, NotFoundError
+from app.services.application import KINDS, ScientiaService, NotFoundError
 from app.services.authoring import AuthoringService
 from app.transport.branding import ServerBranding
 
@@ -17,8 +17,8 @@ EDITABLE = {"title": str, "summary": str, "content": str, "kind": str, "tags": l
 ICON_HEADERS = {"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"}
 
 
-class EurekiaHTTPRoutes:
-    def __init__(self, mcp: FastMCP, service: EurekiaService, authoring: AuthoringService, branding: ServerBranding) -> None:
+class ScientiaHTTPRoutes:
+    def __init__(self, mcp: FastMCP, service: ScientiaService, authoring: AuthoringService, branding: ServerBranding) -> None:
         self.service = service
         self.authoring = authoring
         self.branding = branding

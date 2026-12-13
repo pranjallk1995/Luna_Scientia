@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { put, remove, request } from "./http";
+import { post, put, remove, request } from "./http";
 
 export type Kind = "chapter" | "summary";
 
@@ -96,6 +96,64 @@ export function useDelete(id: string) {
       return client.invalidateQueries({
         predicate: (query) => ["entries", "search", "tags"].includes(String(query.queryKey[0])),
       });
+    },
+  });
+}
+
+/** A note in the list: its words cut short, never its formatting. */
+export type NoteCard = {
+  note_id: string;
+  title: string;
+  pinned: boolean;
+  preview: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** One note, with its rich text as the HTML the backend cleaned. */
+export type Note = Omit<NoteCard, "preview"> & { content: string };
+
+export type NoteChange = Partial<Pick<Note, "title" | "content" | "pinned">>;
+
+export const useNotes = (q: string) =>
+  useQuery({
+    queryKey: ["notes", q],
+    queryFn: () => request<{ notes: NoteCard[] }>(`/api/notes?${queryString({ q })}`),
+    placeholderData: (previous) => previous,
+  });
+
+export const useNote = (id: string) =>
+  useQuery({ queryKey: ["note", id], queryFn: () => request<Note>(`/api/notes/${id}`), enabled: id !== "" });
+
+export function useCreateNote() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (change: NoteChange) => post<Note>("/api/notes", change),
+    onSuccess: (note) => {
+      client.setQueryData(["note", note.note_id], note);
+      return client.invalidateQueries({ queryKey: ["notes"] });
+    },
+  });
+}
+
+export function useUpdateNote(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (change: NoteChange) => put<Note>(`/api/notes/${id}`, change),
+    onSuccess: (note) => {
+      client.setQueryData(["note", id], note);
+      return client.invalidateQueries({ queryKey: ["notes"] });
+    },
+  });
+}
+
+export function useDeleteNote(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => remove(`/api/notes/${id}`),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: ["note", id] });
+      return client.invalidateQueries({ queryKey: ["notes"] });
     },
   });
 }

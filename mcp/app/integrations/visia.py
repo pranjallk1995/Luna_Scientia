@@ -1,4 +1,4 @@
-"""Entries' pictures, stored in Luna Visia and tagged "luna eurekia" there."""
+"""Entries' pictures, stored in Luna Visia and tagged "luna scientia" there."""
 
 import re
 from typing import Any
@@ -8,7 +8,7 @@ import httpx
 
 from app.core import tenancy
 
-TAGS = ("luna eurekia",)
+TAGS = ("luna scientia",)
 PUBLIC_PATH = re.compile(r"/api/public/images/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/?", re.IGNORECASE)
 # Visia captions a new image with its vision model before answering.
 TIMEOUT_SECONDS = 300.0
@@ -50,7 +50,7 @@ class VisiaImages:
 
     def request(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         if not self.token:
-            raise ValueError("Luna Visia is not set up: set the same LUNAVISIA_COMPANION_TOKEN in Eurekia and Visia.")
+            raise ValueError("Luna Visia is not set up: set the same LUNAVISIA_COMPANION_TOKEN in Scientia and Visia.")
         headers = {"Authorization": f"Bearer {self.token}", tenancy.USER_HEADER: tenancy.current()}
         failure = ""
         for _ in range(ATTEMPTS):  # Visia answers the same bytes with the image it has, so a retry adds nothing.

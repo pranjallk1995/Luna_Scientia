@@ -1,4 +1,4 @@
-"""The Luna Eurekia icon set for MCP server info and HTTP favicons."""
+"""The Luna Scientia icon set for MCP server info and HTTP favicons."""
 
 import base64
 import html
@@ -22,7 +22,7 @@ class ServerBranding:
     ICON_SIZES = (48, 96, 192, 512)
     SERVER_INFO_ICON_SIZES = (48, 96)
 
-    def __init__(self, public_url: str = "", asset_dir: Path = AppConfig.ASSET_DIR, name: str = "Luna Eurekia") -> None:
+    def __init__(self, public_url: str = "", asset_dir: Path = AppConfig.ASSET_DIR, name: str = "Luna Scientia") -> None:
         self.public_url = public_url.rstrip("/")
         self.asset_dir = asset_dir
         self.name = name

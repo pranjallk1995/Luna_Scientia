@@ -11,8 +11,8 @@ from app.core.config import AppConfig
 from app.main import build
 from app.services.application import NotFoundError
 from app.transport.branding import ServerBranding
-from app.transport.http_routes import EurekiaHTTPRoutes
-from app.transport.mcp_tools import EurekiaMCPTools, FileReference
+from app.transport.http_routes import ScientiaHTTPRoutes
+from app.transport.mcp_tools import ScientiaMCPTools, FileReference
 from mcp.server.fastmcp import FastMCP
 from test_workflow import OUTLINE, POINTS, SUBTOPIC
 
@@ -23,7 +23,7 @@ class RoutesTest(unittest.TestCase):
     def setUp(self):
         self.service, self.authoring = mock.Mock(), mock.Mock()
         server = FastMCP("test")
-        EurekiaHTTPRoutes(server, self.service, self.authoring, ServerBranding())
+        ScientiaHTTPRoutes(server, self.service, self.authoring, ServerBranding())
         self.client = TestClient(server.streamable_http_app())
 
     def test_icons_home_and_health(self):
@@ -79,7 +79,7 @@ class ToolsTest(unittest.TestCase):
     def setUp(self):
         self.service, self.authoring = mock.Mock(), mock.Mock()
         self.server = FastMCP("test")
-        self.tools = EurekiaMCPTools(self.server, self.service, self.authoring)
+        self.tools = ScientiaMCPTools(self.server, self.service, self.authoring)
 
     def test_reading_tools_say_so(self):
         listed = {tool.name: tool.annotations for tool in asyncio.run(self.server.list_tools())}

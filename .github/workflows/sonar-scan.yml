@@ -18,5 +18,5 @@ jobs:
   sonar:
     uses: pranjallk1995/Luna_Sentia/.github/workflows/sonar.yml@main
     with:
-      app: eurekia
+      app: scientia
     secrets: inherit

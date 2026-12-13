@@ -20,7 +20,7 @@ class GatewayTest(unittest.TestCase):
         def sso(request):
             user = {"email": "a@b.c", "email_verified": True, "user_id": "owner", "hidden_apps": []}
             if request.headers["X-Luna-Session"] == "hidden":
-                user["hidden_apps"] = ["eurekia"]
+                user["hidden_apps"] = ["scientia"]
             return httpx.Response(200, json=user)
 
         config = UIConfig("http://backend", "t" * 40, frozenset(), SSOConfig("http://sso"))
@@ -40,3 +40,13 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.client.delete("/api/users/someone").status_code, 404)
         self.assertEqual(self.client.post("/api/entries", json={}).status_code, 404)
         self.assertEqual(len(self.seen), 1)
+
+    def test_notes_are_forwarded(self):
+        self.client.cookies.set("luna_sso", "session")
+        for method, path in (("get", "/api/notes"), ("post", "/api/notes"), ("get", f"/api/notes/{ID}"),
+                             ("put", f"/api/notes/{ID}"), ("delete", f"/api/notes/{ID}")):
+            extra = {"json": {}} if method in ("post", "put") else {}
+            self.assertEqual(getattr(self.client, method)(path, **extra).status_code, 200, path)
+        self.assertEqual(self.client.put("/api/notes", json={}).status_code, 404)
+        self.assertEqual(self.client.get("/api/notes/../users").status_code, 404)
+        self.assertEqual(len(self.seen), 5)

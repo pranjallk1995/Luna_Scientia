@@ -8,11 +8,11 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-from app.services.application import EurekiaService
+from app.services.application import ScientiaService
 from app.services.authoring import AuthoringService
 from app.services.drafts import Omitted, OutlineChapter, Points, Subtopic
 
-INSTRUCTIONS = """Luna Eurekia keeps what the user learns in conversations, as Markdown chapters and summaries.
+INSTRUCTIONS = """Luna Scientia keeps what the user learns in conversations, as Markdown chapters and summaries.
 Store only when the user asks ("store this convo", "save this as a chapter"). If the user does not say which, build a
 chapter entry. Leave out secrets and passwords.
 
@@ -61,8 +61,8 @@ async def run(call: Callable[[], Any]) -> Any:
     return await anyio.to_thread.run_sync(call)
 
 
-class EurekiaMCPTools:
-    def __init__(self, mcp: FastMCP, service: EurekiaService, authoring: AuthoringService) -> None:
+class ScientiaMCPTools:
+    def __init__(self, mcp: FastMCP, service: ScientiaService, authoring: AuthoringService) -> None:
         self.service = service
         self.authoring = authoring
         reads = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
@@ -178,7 +178,7 @@ class EurekiaMCPTools:
     async def update_entry_image(
         self, entry_id: str, file: FileInput = None, image_url: str | None = None, content_base64: str | None = None
     ) -> dict[str, Any]:
-        """Give an entry its picture, stored in Luna Visia (tagged "luna eurekia") and shown on its card and page.
+        """Give an entry its picture, stored in Luna Visia (tagged "luna scientia") and shown on its card and page.
 
         If you can generate images, describe one concrete scene that stands for the entry, then add the style below, so
         every entry's picture looks alike:

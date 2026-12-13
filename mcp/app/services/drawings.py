@@ -6,7 +6,7 @@ import base64
 from typing import Any
 
 from app.integrations.local_images import LocalDrawings
-from app.services.application import IMAGE_STYLE, EurekiaService, NotFoundError
+from app.services.application import IMAGE_STYLE, ScientiaService, NotFoundError
 
 DETAILS_MAX_LENGTH = 300
 # Entry pictures are 3:2, like their cards.
@@ -14,7 +14,7 @@ ASPECT = 1.5
 
 
 class EntryDrawings:
-    def __init__(self, service: EurekiaService, drawings: LocalDrawings) -> None:
+    def __init__(self, service: ScientiaService, drawings: LocalDrawings) -> None:
         self.service = service
         self.drawings = drawings
 

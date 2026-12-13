@@ -28,7 +28,7 @@ class VisiaTest(unittest.TestCase):
 
     def test_a_new_picture_is_stored_tagged_as_the_person(self):
         self.assertEqual(self.images().keep("Sky", ["space"], {"content_base64": "eA=="})["public_url"], REAL)
-        self.assertEqual(json.loads(self.seen[0].content)["tags"], ["luna eurekia", "space"])
+        self.assertEqual(json.loads(self.seen[0].content)["tags"], ["luna scientia", "space"])
         self.assertEqual(self.seen[0].headers["x-luna-user"], "tester")
 
     def test_a_visia_link_is_checked_and_visias_own_address_kept(self):

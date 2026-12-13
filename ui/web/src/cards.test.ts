@@ -20,7 +20,7 @@ describe("cards", () => {
     const nodes = [strong("Table caption"), el("ul"), text("h4", "Key points"), el("ul"), text("h4", "Questions and answers"), strong("Why?"), text("p", "Because."), text("p", "Sources: [1]")];
     mark(nodes);
     expect(nodes.map((n) => (n.properties?.className as string[] | undefined)?.[0])).toEqual(
-      [undefined, undefined, undefined, "le-points", undefined, "le-question", undefined, "le-sources"]);
+      [undefined, undefined, undefined, "ls-points", undefined, "ls-question", undefined, "ls-sources"]);
   });
   it("leaves an entry without headings alone", () => {
     expect(shape(cards(["p", "ul"].map(el)))).toEqual(["p", "ul"]);

@@ -72,7 +72,7 @@ export function DrawPicture({ entryId, title, hasPicture, onCover = false }: {
   return (
     <>
       {onCover ? (
-        <span className="le-cover-draw">
+        <span className="ls-cover-draw">
           <button className="lv-button" type="button" title={label} disabled={drawing !== null} aria-busy={drawing !== null}
             onClick={() => setOpen(true)}>
             {drawing ? <span className="lv-busy-dot" /> : <Sparkles size={15} />} {drawing ? "Drawing…" : "Draw a picture"}
@@ -87,7 +87,7 @@ export function DrawPicture({ entryId, title, hasPicture, onCover = false }: {
       {open && (
         <Dialog title={hasPicture ? "Draw a new picture" : "Draw a picture"} onClose={() => setOpen(false)}>
           <form className="lv-form" onSubmit={start}>
-            <p className="le-draw-note">
+            <p className="ls-draw-note">
               Luna's own image model draws it on this machine, in a few minutes, in the look every entry's picture
               shares. It is saved in Luna Visia{hasPicture ? " and replaces the current picture" : ""}.
             </p>

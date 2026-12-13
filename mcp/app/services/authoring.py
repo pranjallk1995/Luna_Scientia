@@ -6,12 +6,12 @@ from psycopg.errors import UniqueViolation
 
 from app.data.drafts import DraftRepository
 from app.data.repositories import Row
-from app.services.application import EurekiaService, NotFoundError, clean_tags
+from app.services.application import ScientiaService, NotFoundError, clean_tags
 from app.services.workflow import EntryWorkflow
 
 
 class AuthoringService:
-    def __init__(self, service: EurekiaService, drafts: DraftRepository, workflow: EntryWorkflow) -> None:
+    def __init__(self, service: ScientiaService, drafts: DraftRepository, workflow: EntryWorkflow) -> None:
         self.service = service
         self.drafts = drafts
         self.workflow = workflow

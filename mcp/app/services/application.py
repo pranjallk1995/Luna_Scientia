@@ -32,7 +32,7 @@ IMAGE_HINT = (
     "The entry is stored, and has no picture yet. Tell the user it is stored, then generate one and pass it to "
     "update_entry_image. Prompt: one sentence describing a single concrete scene that stands for the entry, followed by "
     f"exactly this: {IMAGE_STYLE} If you cannot generate images, call draw_entry_image: Luna's own image model "
-    "draws it. Or search Luna Visia for a fitting one tagged \"luna eurekia\" and pass its public_url."
+    "draws it. Or search Luna Visia for a fitting one tagged \"luna scientia\" and pass its public_url."
 )
 
 
@@ -45,7 +45,7 @@ def clean_tags(tags: list[str] | None) -> list[str]:
     return list(dict.fromkeys(tag for tag in cleaned if tag))[:20]
 
 
-class EurekiaService:
+class ScientiaService:
     def __init__(self, entries: EntryRepository, embedder: OllamaEmbedder, images: VisiaImages) -> None:
         self.entries = entries
         self.images = images
@@ -165,12 +165,12 @@ class EurekiaService:
 class Indexer:
     """Embeds passages in the background, retrying whatever the model could not do yet."""
 
-    def __init__(self, service: EurekiaService, users: Any) -> None:
+    def __init__(self, service: ScientiaService, users: Any) -> None:
         self.service = service
         self.users = users
 
     def start(self) -> None:
-        threading.Thread(target=self._loop, name="eurekia-embeddings", daemon=True).start()
+        threading.Thread(target=self._loop, name="scientia-embeddings", daemon=True).start()
 
     def sync(self) -> int:
         """Embed everything the current person has waiting."""

@@ -42,9 +42,9 @@ class AppConfig:
 
     @classmethod
     def from_env(cls) -> "AppConfig":
-        token = os.getenv("LUNAEUREKIA_API_TOKEN", "").strip()
+        token = os.getenv("LUNASCIENTIA_API_TOKEN", "").strip()
         if len(token) < 32:
-            raise RuntimeError("LUNAEUREKIA_API_TOKEN must contain at least 32 characters.")
+            raise RuntimeError("LUNASCIENTIA_API_TOKEN must contain at least 32 characters.")
         return cls(
             database_url=os.environ["DATABASE_URL"],
             api_token=token,

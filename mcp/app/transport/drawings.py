@@ -14,7 +14,7 @@ from app.services.application import NotFoundError
 from app.services.drawings import EntryDrawings
 
 
-class EurekiaDrawings:
+class ScientiaDrawings:
     def __init__(self, mcp: FastMCP, drawings: EntryDrawings) -> None:
         self.drawings = drawings
         mcp.custom_route("/api/drawings", methods=["GET"])(self.availability)

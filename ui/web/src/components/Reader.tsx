@@ -24,7 +24,7 @@ function Editor({ entry, onDone }: { entry: Entry; onDone: () => void }) {
     );
 
   return (
-    <form className="lv-form le-panel" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+    <form className="lv-form ls-panel" onSubmit={(event) => { event.preventDefault(); submit(); }}>
       <label className="lv-field">Title<input className="lv-input" required value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
       <label className="lv-field">Kind
         <select className="lv-select" value={draft.kind} onChange={(event) => setDraft({ ...draft, kind: event.target.value as Kind })}>
@@ -45,7 +45,7 @@ function Editor({ entry, onDone }: { entry: Entry; onDone: () => void }) {
 }
 
 const SIZES = ["small", "medium", "large", "larger"] as const;
-const SIZE_KEY = "eurekia-text-size";
+const SIZE_KEY = "scientia-text-size";
 
 /** One entry, set for long reading. */
 export function Reader({ id }: { id: string }) {
@@ -69,7 +69,7 @@ export function Reader({ id }: { id: string }) {
 
   return (
     <>
-      <div className="le-bar le-reading">
+      <div className="ls-bar ls-reading">
         <a className="lv-button" href="#/"><ArrowLeft size={16} />Back</a>
         {entry && !editing && (
           <span>
@@ -86,20 +86,20 @@ export function Reader({ id }: { id: string }) {
       {error && <p className="lv-alert lv-alert-error">{messageOf(error, "This entry could not be opened.")}</p>}
       {entry && editing && <Editor entry={entry} onDone={() => setEditing(false)} />}
       {entry && !editing && (
-        <article className={`le-article le-text-${size}`} ref={article}>
-          {entry.image_url && <img className="le-hero" src={entry.image_url} alt="" />}
+        <article className={`ls-article ls-text-${size}`} ref={article}>
+          {entry.image_url && <img className="ls-hero" src={entry.image_url} alt="" />}
           <h1>{entry.title}</h1>
-          <p className="le-meta">
+          <p className="ls-meta">
             {[KIND_NAMES[entry.kind], shortDate(entry.created_at), `${readingMinutes(entry.content)} min read`].join(" · ")}
           </p>
           <Tags tags={entry.tags} />
-          {entry.summary && <p className="le-lead">{entry.summary}</p>}
+          {entry.summary && <p className="ls-lead">{entry.summary}</p>}
           <Markdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeCards]}
             components={{
               a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>,
-              // Only pictures Eurekia keeps: never load one from wherever a conversation's text points.
+              // Only pictures Scientia keeps: never load one from wherever a conversation's text points.
               img: ({ alt, src }) => typeof src === "string" && /^\/api\/images\/[0-9a-f-]{36}$/.test(src) ? <img src={src} alt={alt} loading="lazy" /> : <a href={typeof src === "string" ? src : undefined} target="_blank" rel="noreferrer noopener">{alt || "Picture"}</a>,
               pre: ({ node, children }) => {
                 const code = node?.children[0];
@@ -111,13 +111,13 @@ export function Reader({ id }: { id: string }) {
                 return <pre>{children}</pre>;
               },
               // A wide table scrolls inside itself, not the page.
-              table: ({ children }) => <div className="le-table"><table>{children}</table></div>,
+              table: ({ children }) => <div className="ls-table"><table>{children}</table></div>,
             }}
           >
             {entry.content}
           </Markdown>
           {(entry.source || entry.source_url) && (
-            <p className="le-meta le-source">
+            <p className="ls-meta ls-source">
               From {entry.source_url ? (
                 <a href={entry.source_url} target="_blank" rel="noreferrer noopener">{entry.source || "the conversation"} <ExternalLink size={12} /></a>
               ) : entry.source}

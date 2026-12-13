@@ -16,7 +16,7 @@ from app.data.drafts import DraftRepository
 from app.data.repositories import EntryRepository, vector_text
 from app.data.tenants import TenantSchemas
 from app.integrations.embeddings import OllamaEmbedder
-from app.services.application import EurekiaService, Indexer, NotFoundError, clean_tags
+from app.services.application import ScientiaService, Indexer, NotFoundError, clean_tags
 from app.services.authoring import AuthoringService
 from app.services.workflow import EntryWorkflow
 from test_workflow import OUTLINE, POINTS, SUBTOPIC, FakeWeb
@@ -39,7 +39,7 @@ class ServiceTest(unittest.TestCase):
     def setUp(self):
         self.entries, self.images = mock.Mock(), mock.Mock()
         self.entries.get.return_value = dict(ROW)
-        self.service = EurekiaService(self.entries, embedder(), self.images)
+        self.service = ScientiaService(self.entries, embedder(), self.images)
 
     def test_storing_cleans_the_fields_and_asks_for_a_picture(self):
         self.entries.add.return_value = dict(ROW)
@@ -197,7 +197,7 @@ class AuthoringTest(unittest.TestCase):
         entries.get.return_value = dict(ROW)
         self.drafts = FakeDrafts()
         self.authoring = AuthoringService(
-            EurekiaService(entries, embedder(), mock.Mock()), self.drafts, EntryWorkflow(FakeWeb()))
+            ScientiaService(entries, embedder(), mock.Mock()), self.drafts, EntryWorkflow(FakeWeb()))
 
     def start(self, entry_id=None):
         return self.authoring.start(" UPI ", "How it works.", ["upi"], "ChatGPT", "", entry_id)
@@ -358,10 +358,10 @@ class DatabaseTest(unittest.TestCase):
 
 class ConfigTest(unittest.TestCase):
     def test_settings_are_checked_and_trimmed(self):
-        env = {"LUNAEUREKIA_API_TOKEN": "t" * 32, "DATABASE_URL": "postgresql://x", "LUNAVISIA_API_URL": " http://v/ "}
+        env = {"LUNASCIENTIA_API_TOKEN": "t" * 32, "DATABASE_URL": "postgresql://x", "LUNAVISIA_API_URL": " http://v/ "}
         with mock.patch.dict(os.environ, env, clear=True):
             self.assertEqual(AppConfig.from_env().visia_api_url, "http://v")
-        with mock.patch.dict(os.environ, {**env, "LUNAEUREKIA_API_TOKEN": "short"}, clear=True), \
+        with mock.patch.dict(os.environ, {**env, "LUNASCIENTIA_API_TOKEN": "short"}, clear=True), \
                 self.assertRaisesRegex(RuntimeError, "32"):
             AppConfig.from_env()
 

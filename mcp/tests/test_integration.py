@@ -1,4 +1,4 @@
-"""Against a real PostgreSQL with pgvector: set EUREKIA_TEST_DATABASE_URL to a throwaway database."""
+"""Against a real PostgreSQL with pgvector: set SCIENTIA_TEST_DATABASE_URL to a throwaway database."""
 
 import json
 import os
@@ -9,15 +9,17 @@ import httpx
 from app.core import tenancy
 from app.data.database import Database
 from app.data.drafts import DraftRepository
+from app.data.notes import NoteRepository
 from app.data.repositories import EntryRepository
 from app.integrations.embeddings import OllamaEmbedder
 from app.integrations.visia import VisiaImages
-from app.services.application import EurekiaService, Indexer, NotFoundError
+from app.services.application import ScientiaService, Indexer, NotFoundError
 from app.services.authoring import AuthoringService
+from app.services.notes import NoteService
 from app.services.workflow import EntryWorkflow
 from test_workflow import OUTLINE, PNG, POINTS, SUBTOPIC, FakeWeb
 
-URL = os.getenv("EUREKIA_TEST_DATABASE_URL", "")
+URL = os.getenv("SCIENTIA_TEST_DATABASE_URL", "")
 TOPICS = ("payment", "brain", "star")
 down = False
 
@@ -45,13 +47,13 @@ def fake_visia(request: httpx.Request) -> httpx.Response:
     return httpx.Response(201, json={"status": "stored", "name": body["name"], "public_url": IMAGE})
 
 
-@unittest.skipUnless(URL, "EUREKIA_TEST_DATABASE_URL is not set")
+@unittest.skipUnless(URL, "SCIENTIA_TEST_DATABASE_URL is not set")
 class IntegrationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.database = Database(URL)
         cls.database.open()
-        cls.service = EurekiaService(
+        cls.service = ScientiaService(
             EntryRepository(cls.database), OllamaEmbedder("http://ollama", "fake", httpx.MockTransport(fake_ollama)),
             VisiaImages("http://visia", "t" * 32, httpx.MockTransport(fake_visia)))
         cls.indexer = Indexer(cls.service, cls.database.tenants.users)
@@ -67,7 +69,7 @@ class IntegrationTest(unittest.TestCase):
         person.__enter__()
         self.addCleanup(person.__exit__, None, None, None)
         with self.database.connect() as connection:
-            connection.execute("TRUNCATE entries CASCADE")
+            connection.execute("TRUNCATE entries, notes CASCADE")
 
     def store(self, title, content, **fields):
         return self.service.store(**{
@@ -167,6 +169,24 @@ class IntegrationTest(unittest.TestCase):
         hits = self.service.search("star", limit=60, per_entry=3)["results"]
         self.assertEqual(sorted(hit["title"] for hit in hits), ["Long"] * 3 + ["Short"])
         self.assertEqual(len(self.service.search("star", limit=8)["results"]), 8)
+
+    def test_notes_are_kept_found_pinned_and_private(self):
+        notes = NoteService(NoteRepository(self.database))
+        first = notes.create({"title": "Groceries", "content": "<p>milk 100%_ <b>bread</b></p>"})
+        second = notes.create({"title": "Ideas", "content": "<p>a star map</p>"})
+        self.assertEqual([note["title"] for note in notes.list()["notes"]], ["Ideas", "Groceries"])
+        before = notes.read(first["note_id"])["updated_at"]
+        self.assertEqual(notes.update(first["note_id"], {"pinned": True})["updated_at"], before)
+        self.assertEqual([note["title"] for note in notes.list()["notes"]], ["Groceries", "Ideas"])
+        self.assertEqual([note["title"] for note in notes.list("100%_")["notes"]], ["Groceries"])
+        self.assertEqual(notes.list("bread")["notes"][0]["preview"], "milk 100%_ bread")
+        self.assertEqual(notes.update(second["note_id"], {"content": "<p>x</p>"})["content"], "<p>x</p>")
+        with tenancy.acting_as("another"):
+            self.assertEqual(notes.list()["notes"], [])
+            with self.assertRaises(NotFoundError):
+                notes.read(first["note_id"])
+        notes.delete(first["note_id"])
+        self.assertEqual(len(notes.list()["notes"]), 1)
 
     def test_people_never_see_each_other(self):
         entry = self.store("Mine", "star secret")

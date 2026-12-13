@@ -11,13 +11,13 @@ function ChartFigure({ chart }: { chart: Chart }) {
   const text = chart.series.map((s) => `${s.name}: ${s.values.map((v, i) => `${chart.labels[i]} ${value(v)}`).join(", ")}`).join("; ");
 
   return (
-    <figure className="le-figure">
+    <figure className="ls-figure">
       <figcaption>{chart.caption}{chart.unit && ` (${chart.unit})`}</figcaption>
-      <div className="le-table">
+      <div className="ls-table">
         <svg viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={`${chart.caption}. ${text}`}>
           {ticks.map((tick) => (
             <g key={tick}>
-              <line className="le-axis" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
+              <line className="ls-axis" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
               <text x={left - 8} y={y(tick) + 4} textAnchor="end">{shortNumber(tick)}</text>
             </g>
           ))}
@@ -41,9 +41,9 @@ function ChartFigure({ chart }: { chart: Chart }) {
         </svg>
       </div>
       {chart.series.length > 1 && (
-        <p className="le-legend">{chart.series.map((s, i) => <span key={i}><i style={{ background: COLORS[i] }} />{s.name}</span>)}</p>
+        <p className="ls-legend">{chart.series.map((s, i) => <span key={i}><i style={{ background: COLORS[i] }} />{s.name}</span>)}</p>
       )}
-      <p className="le-meta"><a href={chart.source_url} target="_blank" rel="noreferrer noopener">Source of the numbers</a></p>
+      <p className="ls-meta"><a href={chart.source_url} target="_blank" rel="noreferrer noopener">Source of the numbers</a></p>
     </figure>
   );
 }
@@ -58,31 +58,31 @@ function DiagramFigure({ diagram }: { diagram: Diagram }) {
   const clip = (text: string, most: number) => (text.length > most ? `${text.slice(0, most - 1)}…` : text);
 
   return (
-    <figure className="le-figure">
+    <figure className="ls-figure">
       <figcaption>{diagram.caption}</figcaption>
-      <div className="le-table">
+      <div className="ls-table">
         <svg viewBox={`0 0 ${width} ${height}`} style={{ minWidth: width * 0.75 }} role="img" aria-label={diagram.caption}>
           {names.map((name) => (
             <g key={name}>
-              <line className="le-axis" x1={at(name)} x2={at(name)} y1={40} y2={height} />
-              <rect className="le-actor" x={at(name) - column / 2 + 8} y={4} width={column - 16} height={34} rx={8} />
-              <text className="le-strong" x={at(name)} y={26} textAnchor="middle">{clip(name, Math.floor((column - 28) / 7.5))}<title>{name}</title></text>
+              <line className="ls-axis" x1={at(name)} x2={at(name)} y1={40} y2={height} />
+              <rect className="ls-actor" x={at(name) - column / 2 + 8} y={4} width={column - 16} height={34} rx={8} />
+              <text className="ls-strong" x={at(name)} y={26} textAnchor="middle">{clip(name, Math.floor((column - 28) / 7.5))}<title>{name}</title></text>
             </g>
           ))}
           {diagram.steps.map((step, i) => {
             const from = at(step.source), to = at(step.target), y = 84 + i * 46, way = to >= from ? 1 : -1;
             return (
-              <g key={i} className="le-step">
+              <g key={i} className="ls-step">
                 <title>{`${i + 1}. ${step.source} to ${step.target}: ${step.label}`}</title>
                 <circle cx={from} cy={y} r={10} />
-                <text className="le-strong" x={from} y={y + 4} textAnchor="middle">{i + 1}</text>
+                <text className="ls-strong" x={from} y={y + 4} textAnchor="middle">{i + 1}</text>
                 {from !== to && <path d={`M${from + way * 10} ${y}H${to}M${to - way * 8} ${y - 5}L${to} ${y}L${to - way * 8} ${y + 5}`} />}
               </g>
             );
           })}
         </svg>
       </div>
-      <ol className="le-steps">
+      <ol className="ls-steps">
         {diagram.steps.map((step, i) => <li key={i}><strong>{step.source === step.target ? step.source : `${step.source} → ${step.target}`}</strong>: {step.label}</li>)}
       </ol>
     </figure>

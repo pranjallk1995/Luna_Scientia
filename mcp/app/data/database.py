@@ -58,6 +58,16 @@ CREATE TABLE IF NOT EXISTS images (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS images_entry_idx ON images (entry_id);
+-- The person's own notes: rich text (cleaned HTML) and its plain text, for previews and finding them.
+CREATE TABLE IF NOT EXISTS notes (
+    note_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    title text NOT NULL DEFAULT '',
+    content text NOT NULL DEFAULT '',
+    plain text NOT NULL DEFAULT '',
+    pinned boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
 """
 
 

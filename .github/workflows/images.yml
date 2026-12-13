@@ -26,6 +26,6 @@ jobs:
   images:
     uses: pranjallk1995/Luna_Sentia/.github/workflows/service-images.yml@main
     with:
-      app: eurekia
+      app: scientia
       services: '["mcp","ui"]'
       release: ${{ inputs.release }}

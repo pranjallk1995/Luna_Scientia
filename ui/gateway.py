@@ -24,6 +24,8 @@ from sso import CURRENT_USER, LunaSingleSignOn, send_user
 
 # One entry's path.
 ENTRY = r"/api/entries/[0-9a-f-]{36}"
+# One note's path.
+NOTE = r"/api/notes/[0-9a-f-]{36}"
 # The backend routes the browser app may reach, as (method, path pattern).
 PROXIED_ROUTES = tuple(
     (method, re.compile(pattern))
@@ -33,9 +35,15 @@ PROXIED_ROUTES = tuple(
         ("GET", r"/api/images/[0-9a-f-]{36}"),
         ("PUT", ENTRY),
         ("DELETE", ENTRY),
+        # The person's own notes (the backend's transport/notes.py).
+        ("GET", r"/api/notes"),
+        ("POST", r"/api/notes"),
+        ("GET", NOTE),
+        ("PUT", NOTE),
+        ("DELETE", NOTE),
     )
 )
-UNAVAILABLE = "Luna Eurekia's backend is unavailable. Please try again."
+UNAVAILABLE = "Luna Scientia's backend is unavailable. Please try again."
 
 
 class StaticApp(StaticFiles):
@@ -66,7 +74,7 @@ class UIGateway:
         sso_transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.config = config
-        self.sso = LunaSingleSignOn(config.allowed_emails, config.sso, sso_transport, app="eurekia")
+        self.sso = LunaSingleSignOn(config.allowed_emails, config.sso, sso_transport, app="scientia")
         self.backend = httpx.AsyncClient(
             event_hooks={"request": [send_user]},
             base_url=config.api_url,

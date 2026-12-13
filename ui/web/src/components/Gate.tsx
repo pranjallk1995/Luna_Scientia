@@ -1,6 +1,6 @@
 import { LogOut } from "lucide-react";
 
-export const APP_NAME = "Luna Eurekia";
+export const APP_NAME = "Luna Scientia";
 export const SUBTITLE = "Private AI-managed knowledge library";
 
 export function Brand() {

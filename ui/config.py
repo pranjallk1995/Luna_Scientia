@@ -59,16 +59,16 @@ class UIConfig:
     @classmethod
     def from_env(cls) -> "UIConfig":
         """Build and validate gateway configuration from environment variables."""
-        api_url = os.getenv("LUNAEUREKIA_API_URL", "http://luna-eurekia-mcp:8000").rstrip("/")
+        api_url = os.getenv("LUNASCIENTIA_API_URL", "http://luna-scientia-mcp:8000").rstrip("/")
         parsed = urlparse(api_url)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise RuntimeError("LUNAEUREKIA_API_URL must be a valid HTTP(S) URL.")
-        api_token = os.getenv("LUNAEUREKIA_API_TOKEN", "").strip()
+            raise RuntimeError("LUNASCIENTIA_API_URL must be a valid HTTP(S) URL.")
+        api_token = os.getenv("LUNASCIENTIA_API_TOKEN", "").strip()
         if not api_token:
-            raise RuntimeError("LUNAEUREKIA_API_TOKEN must be set.")
+            raise RuntimeError("LUNASCIENTIA_API_TOKEN must be set.")
         allowed_emails = frozenset(
             email.strip().casefold()
-            for email in os.getenv("LUNAEUREKIA_ALLOWED_EMAILS", "").split(",")
+            for email in os.getenv("LUNASCIENTIA_ALLOWED_EMAILS", "").split(",")
             if email.strip()
         )
         return cls(api_url=api_url, api_token=api_token, allowed_emails=allowed_emails, sso=SSOConfig.from_env())
