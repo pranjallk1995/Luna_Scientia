@@ -5,7 +5,7 @@ assistant connected to Scientia. It writes the entry; Scientia keeps it, embeds 
 read it or find anything in it, in the app or from the next chat.
 
 <p align="center">
-  <a href="docs/assets/luna-scientia-showcase.mp4"><img src="docs/assets/luna-scientia-showcase.webp" alt="Searching Luna Scientia by meaning, then reading a chapter with collapsible cards, a diagram, a table and a chart" width="900"></a>
+  <a href="docs/assets/luna-scientia-showcase.mp4"><img src="docs/assets/luna-scientia-showcase.webp" alt="Luna Scientia: the library, searching by meaning, reading a chapter, writing a note, and the scientific calculator" width="900"></a>
 </p>
 
 <p align="center"><em>Finding a chapter by meaning, then reading it card by card. Select it for the sharper video.</em></p>
