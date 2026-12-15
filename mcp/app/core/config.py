@@ -26,6 +26,9 @@ class AppConfig:
     # Passages less similar than this are no meaning match. With qwen3-embedding:0.6b, unrelated ones reached 0.29.
     MIN_SIMILARITY: ClassVar[float] = 0.30
     DB_POOL_MAX_SIZE: ClassVar[int] = 8
+    # Files kept with an entry (a notebook, a script, a PDF): each at most this large, and this many to an entry.
+    MAX_FILE_BYTES: ClassVar[int] = 10 * 1024 * 1024
+    MAX_FILES_PER_ENTRY: ClassVar[int] = 20
 
     database_url: str
     api_token: str

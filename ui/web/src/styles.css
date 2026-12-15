@@ -1655,3 +1655,100 @@ a {
     min-height: 2.6rem;
   }
 }
+
+/* Files kept with an entry, and a notebook shown cell by cell */
+.ls-files {
+  margin-top: 2.5rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ls-file {
+  border: 1px solid var(--lv-border);
+  border-radius: 0.6rem;
+  background: var(--lv-surface);
+}
+
+.ls-file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.8rem;
+  font-family: "Source Code Pro Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.ls-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.ls-file-attach {
+  justify-self: start;
+}
+
+.ls-notebook {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border-top: 1px solid var(--lv-border);
+}
+
+.ls-nb-input {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  align-items: start;
+}
+
+.ls-nb-count {
+  padding-top: 0.95rem;
+  color: var(--lv-muted);
+  font-family: "Source Code Pro Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.ls-nb-input pre,
+.ls-nb-output,
+.ls-nb-image {
+  margin: 0;
+}
+
+.ls-nb-output,
+.ls-nb-image {
+  margin-left: 3.2rem;
+}
+
+.ls-article pre.ls-nb-output {
+  margin-top: 0.4rem;
+  border-style: dashed;
+  background: transparent;
+  color: var(--lv-muted);
+  white-space: pre-wrap;
+}
+
+.ls-article pre.ls-nb-error {
+  color: #f0a3a3;
+}
+
+.ls-nb-image {
+  max-width: calc(100% - 3.2rem);
+  margin-top: 0.4rem;
+  border-radius: 0.4rem;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .ls-nb-input { grid-template-columns: minmax(0, 1fr); }
+  .ls-nb-count { display: none; }
+  .ls-nb-output, .ls-nb-image { margin-left: 0; }
+  .ls-nb-image { max-width: 100%; }
+}

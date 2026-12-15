@@ -3,10 +3,13 @@
 import json
 import os
 import unittest
+from unittest import mock
 
 import httpx
 
 from app.core import tenancy
+from app.core.config import AppConfig
+from app.data.files import FileRepository
 from app.data.database import Database
 from app.data.drafts import DraftRepository
 from app.data.notes import NoteRepository
@@ -15,6 +18,7 @@ from app.integrations.embeddings import OllamaEmbedder
 from app.integrations.visia import VisiaImages
 from app.services.application import ScientiaService, Indexer, NotFoundError
 from app.services.authoring import AuthoringService
+from app.services.files import FileService
 from app.services.notes import NoteService
 from app.services.workflow import EntryWorkflow
 from test_workflow import OUTLINE, PNG, POINTS, SUBTOPIC, FakeWeb
@@ -69,7 +73,7 @@ class IntegrationTest(unittest.TestCase):
         person.__enter__()
         self.addCleanup(person.__exit__, None, None, None)
         with self.database.connect() as connection:
-            connection.execute("TRUNCATE entries, notes CASCADE")
+            connection.execute("TRUNCATE entries, notes, files CASCADE")
 
     def store(self, title, content, **fields):
         return self.service.store(**{
@@ -95,6 +99,22 @@ class IntegrationTest(unittest.TestCase):
             self.indexer.sync()
         down = False
         self.assertEqual(self.indexer.sync(), 1)
+
+    def test_files_are_kept_replaced_counted_and_go_with_their_entry(self):
+        files = FileService(FileRepository(self.database), self.service)
+        entry = self.store("Circles", "A notebook goes with this.")
+        kept = files.add(entry["entry_id"], "c.ipynb", b'{"cells": []}')
+        self.assertEqual((kept["name"], kept["size"], kept["media_type"]), ("c.ipynb", 13, "application/x-ipynb+json"))
+        self.assertEqual(bytes(files.get(kept["file_id"])["data"]), b'{"cells": []}')
+        again = files.add(entry["entry_id"], "c.ipynb", b'{"cells": [1]}')
+        self.assertEqual([row["file_id"] for row in files.list(entry["entry_id"])["files"]], [again["file_id"]])
+        with mock.patch.object(AppConfig, "MAX_FILES_PER_ENTRY", 1), self.assertRaisesRegex(ValueError, "at most 1"):
+            files.add(entry["entry_id"], "other.txt", b"x")
+        # The refused one changed nothing: the notebook is still there.
+        self.assertEqual(len(files.list(entry["entry_id"])["files"]), 1)
+        self.service.delete(entry["entry_id"])
+        with self.assertRaises(NotFoundError):
+            files.get(again["file_id"])
 
     def test_the_same_text_is_stored_once(self):
         first = self.store("A", "same text")

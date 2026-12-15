@@ -3,6 +3,7 @@
 from app.core.config import AppConfig
 from app.data.database import Database
 from app.data.drafts import DraftRepository
+from app.data.files import FileRepository
 from app.data.notes import NoteRepository
 from app.data.repositories import EntryRepository
 from app.integrations.embeddings import OllamaEmbedder
@@ -12,10 +13,12 @@ from app.integrations.web import PublicWeb
 from app.services.application import ScientiaService, Indexer
 from app.services.authoring import AuthoringService
 from app.services.drawings import EntryDrawings
+from app.services.files import FileService
 from app.services.notes import NoteService
 from app.services.workflow import EntryWorkflow
 from app.transport.branding import ServerBranding
 from app.transport.drawings import ScientiaDrawings
+from app.transport.files import FilesHTTPRoutes, FilesMCPTools
 from app.transport.http_routes import ScientiaHTTPRoutes
 from app.transport.luna_mcp import LunaMCP
 from app.transport.mcp_tools import INSTRUCTIONS, ScientiaMCPTools
@@ -35,6 +38,9 @@ def build(config: AppConfig, database: Database, embedder: OllamaEmbedder) -> tu
     ScientiaMCPTools(mcp, service, authoring)
     ScientiaHTTPRoutes(mcp, service, authoring, branding)
     NotesHTTPRoutes(mcp, NoteService(NoteRepository(database)))
+    files = FileService(FileRepository(database), service)
+    FilesHTTPRoutes(mcp, files)
+    FilesMCPTools(mcp, files)
     ScientiaDrawings(mcp, EntryDrawings(service, LocalDrawings(LocalImageModel(getattr(config, "imagegen_url", "")))))
     return mcp, Indexer(service, database.tenants.users)
 

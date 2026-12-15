@@ -30,7 +30,8 @@ user it is stored, then generate the picture the hint describes and pass it to u
 before it is set, finish it on the user's next message, without storing the entry again. list_entries(missing_image=true)
 finds entries without one.
 
-A summary is the key points only, through store_summary. To add to an entry later, search first and use update_entry's
+A file that goes with an entry (a notebook the user worked through, a script, a dataset, a PDF) is kept with
+attach_file; a notebook is shown cell by cell on the entry's page. A summary is the key points only, through store_summary. To add to an entry later, search first and use update_entry's
 append. When the user asks what they learned or discussed before, use search and cite the entries by title."""
 
 

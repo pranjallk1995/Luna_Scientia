@@ -43,6 +43,8 @@ class UIConfig:
     # A search waits for the query to be embedded.
     API_TIMEOUT_SECONDS: ClassVar[float] = 60.0
     MAX_REQUEST_BYTES: ClassVar[int] = 2 * 1024 * 1024
+    # A file kept with an entry, as the backend allows (its AppConfig.MAX_FILE_BYTES).
+    MAX_FILE_BYTES: ClassVar[int] = 10 * 1024 * 1024
     # Hashed bundles never change under the same name.
     IMMUTABLE_CACHE_CONTROL: ClassVar[str] = "private, max-age=31536000, immutable"
     CONTENT_SECURITY_POLICY: ClassVar[str] = (

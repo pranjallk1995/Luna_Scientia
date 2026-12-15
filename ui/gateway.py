@@ -56,6 +56,15 @@ class StaticApp(StaticFiles):
         return response
 
 
+# Files kept with an entry: a notebook, a script, a PDF (the backend's transport/files.py).
+FILE_UPLOAD = re.compile(r"/api/entries/[0-9a-f-]{36}/files")
+PROXIED_ROUTES += (
+    ("GET", FILE_UPLOAD),
+    ("POST", FILE_UPLOAD),
+    ("GET", re.compile(r"/api/files/[0-9a-f-]{36}")),
+    ("DELETE", re.compile(r"/api/files/[0-9a-f-]{36}")),
+)
+
 # Luna Sentia's image model drawing an entry's picture (the backend's transport/drawings.py).
 PROXIED_ROUTES += (
     ("GET", re.compile(r"/api/drawings")),
@@ -132,7 +141,8 @@ class UIGateway:
         if not any(method == request.method and pattern.fullmatch(path) for method, pattern in PROXIED_ROUTES):
             return JSONResponse({"error": "Not found."}, status_code=404)
         body = await request.body()
-        if len(body) > UIConfig.MAX_REQUEST_BYTES:
+        largest = UIConfig.MAX_FILE_BYTES if request.method == "POST" and FILE_UPLOAD.fullmatch(path) else UIConfig.MAX_REQUEST_BYTES
+        if len(body) > largest:
             return JSONResponse({"error": "This request is too large."}, status_code=413)
         try:
             response = await self.backend.request(
@@ -148,7 +158,9 @@ class UIGateway:
             response.content,
             status_code=response.status_code,
             media_type=response.headers.get("content-type"),
-            headers={"Cache-Control": "no-store"},
+            # A kept file says whether it downloads and under what name.
+            headers={"Cache-Control": "no-store", **{
+                name: response.headers[name] for name in ("content-disposition",) if name in response.headers}},
         )
 
     # Application

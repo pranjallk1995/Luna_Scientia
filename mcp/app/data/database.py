@@ -58,6 +58,17 @@ CREATE TABLE IF NOT EXISTS images (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS images_entry_idx ON images (entry_id);
+-- Files kept with an entry: a notebook, a script, a dataset, a PDF. Its bytes, as they were sent.
+CREATE TABLE IF NOT EXISTS files (
+    file_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    entry_id uuid NOT NULL REFERENCES entries (entry_id) ON DELETE CASCADE,
+    name text NOT NULL,
+    media_type text NOT NULL,
+    size integer NOT NULL,
+    data bytea NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS files_entry_idx ON files (entry_id);
 -- The person's own notes: rich text (cleaned HTML) and its plain text, for previews and finding them.
 CREATE TABLE IF NOT EXISTS notes (
     note_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

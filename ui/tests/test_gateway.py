@@ -50,3 +50,17 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.client.put("/api/notes", json={}).status_code, 404)
         self.assertEqual(self.client.get("/api/notes/../users").status_code, 404)
         self.assertEqual(len(self.seen), 5)
+
+    def test_files_are_forwarded_and_may_be_larger(self):
+        self.client.cookies.set("luna_sso", "session")
+        for method, path in (("get", f"/api/entries/{ID}/files"), ("post", f"/api/entries/{ID}/files"),
+                             ("get", f"/api/files/{ID}"), ("delete", f"/api/files/{ID}")):
+            self.assertEqual(getattr(self.client, method)(path).status_code, 200, path)
+        self.assertEqual(self.client.put(f"/api/files/{ID}").status_code, 404)
+        self.assertEqual(len(self.seen), 4)
+        # An upload may be larger than other requests, up to the backend's limit for a file.
+        big = b"x" * (UIConfig.MAX_REQUEST_BYTES + 1)
+        self.assertEqual(self.client.post(f"/api/entries/{ID}/files?name=a.bin", content=big).status_code, 200)
+        self.assertEqual(self.client.put(f"/api/entries/{ID}", content=big).status_code, 413)
+        self.assertEqual(self.client.post(f"/api/entries/{ID}/files", content=b"x" * (UIConfig.MAX_FILE_BYTES + 1)).status_code, 413)
+

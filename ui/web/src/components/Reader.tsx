@@ -9,6 +9,7 @@ import { rehypeCards } from "../cards";
 import { messageOf, remember, remembered } from "../lib";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DrawPicture } from "./DrawPicture";
+import { Files } from "./Files";
 import { Tags } from "./Tags";
 import { Figure } from "./Figures";
 import { useToast } from "./Toasts";
@@ -116,6 +117,7 @@ export function Reader({ id }: { id: string }) {
           >
             {entry.content}
           </Markdown>
+          <Files entryId={entry.entry_id} />
           {(entry.source || entry.source_url) && (
             <p className="ls-meta ls-source">
               From {entry.source_url ? (

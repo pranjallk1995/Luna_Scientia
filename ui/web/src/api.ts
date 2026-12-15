@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { post, put, remove, request } from "./http";
+import { ApiError, post, put, remove, request } from "./http";
 
 export type Kind = "chapter" | "summary";
 
@@ -97,6 +97,50 @@ export function useDelete(id: string) {
         predicate: (query) => ["entries", "search", "tags"].includes(String(query.queryKey[0])),
       });
     },
+  });
+}
+
+/** A file kept with an entry, without its bytes. */
+export type EntryFile = {
+  file_id: string;
+  entry_id: string;
+  name: string;
+  media_type: string;
+  size: number;
+  created_at: string;
+};
+
+export const useFiles = (entryId: string) =>
+  useQuery({
+    queryKey: ["files", entryId],
+    queryFn: () => request<{ files: EntryFile[] }>(`/api/entries/${entryId}/files`),
+  });
+
+/** Send a file's bytes as they are; the backend names it from ?name=. */
+export async function uploadFile(entryId: string, file: File): Promise<EntryFile> {
+  const response = await fetch(`/api/entries/${entryId}/files?${queryString({ name: file.name })}`, {
+    method: "POST",
+    body: file,
+    headers: { "Content-Type": file.type || "application/octet-stream" },
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(body?.error ?? "That file could not be kept.", response.status);
+  return body as EntryFile;
+}
+
+export function useUploadFile(entryId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => uploadFile(entryId, file),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["files", entryId] }),
+  });
+}
+
+export function useDeleteFile(entryId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (fileId: string) => remove(`/api/files/${fileId}`),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["files", entryId] }),
   });
 }
 
