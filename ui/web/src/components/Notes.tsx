@@ -26,7 +26,7 @@ import { useCreateNote, useDeleteNote, useNote, useNotes, useUpdateNote, type No
 import { shortDate } from "../format";
 import { request } from "../http";
 import { messageOf, remember } from "../lib";
-import { noteTitle } from "../notes";
+import { isLink, noteTitle } from "../notes";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { focusOnMount } from "../focus";
@@ -285,9 +285,10 @@ function NoteEditor({ note, onClose }: { note: Note; onClose: () => void }) {
 
   const togglePin = () => {
     flush();
-    setPinned(!pinned);
-    saveNow({ pinned: !pinned }).catch((failure) => {
-      setPinned(pinned);
+    const next = !pinned;
+    setPinned(next);
+    saveNow({ pinned: next }).catch((failure) => {
+      setPinned(!next);
       toast(messageOf(failure, "That could not be changed."));
     });
   };
@@ -407,7 +408,7 @@ function NoteEditor({ note, onClose }: { note: Note; onClose: () => void }) {
 
 function LinkDialog({ onAdd, onClose }: { onAdd: (url: string) => void; onClose: () => void }) {
   const [url, setUrl] = useState("https://");
-  const valid = /^(https?:\/\/[^\s]+\.[^\s]+|mailto:[^\s]+@[^\s]+)$/i.test(url.trim());
+  const valid = isLink(url.trim());
   return (
     <Dialog title="Add a link" onClose={onClose}>
       <form

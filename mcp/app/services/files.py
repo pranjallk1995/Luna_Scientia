@@ -12,13 +12,14 @@ from app.services.application import NotFoundError, ScientiaService
 
 NO_FILE = "There is no such file."
 MAX_NAME = 200
+NOTEBOOK = "application/x-ipynb+json"
 # Shown in the browser as they are; anything else (HTML, SVG, scripts) only downloads, so a file can never run as
 # part of the page.
 SHOWN = {
-    "application/json", "application/x-ipynb+json", "application/pdf", "text/plain", "text/csv", "text/markdown",
+    "application/json", NOTEBOOK, "application/pdf", "text/plain", "text/csv", "text/markdown",
     "image/png", "image/jpeg", "image/gif", "image/webp",
 }
-TYPES = {".ipynb": "application/x-ipynb+json", ".md": "text/markdown", ".py": "text/plain", ".csv": "text/csv"}
+TYPES = {".ipynb": NOTEBOOK, ".md": "text/markdown", ".py": "text/plain", ".csv": "text/csv"}
 UNSAFE_NAME = re.compile(r"[\x00-\x1f/\\\"]")
 
 
@@ -67,7 +68,7 @@ class FileService:
         if len(data) > AppConfig.MAX_FILE_BYTES:
             raise ValueError(f"A file holds at most {AppConfig.MAX_FILE_BYTES // (1024 * 1024)} MB.")
         media_type = media_type_of(name)
-        if media_type == "application/x-ipynb+json":
+        if media_type == NOTEBOOK:
             check_notebook(data)
         row = self.files.add(entry["entry_id"], name, media_type, data, AppConfig.MAX_FILES_PER_ENTRY)
         if row is None:

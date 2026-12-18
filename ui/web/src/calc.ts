@@ -220,13 +220,23 @@ export function evaluate(text: string, angle: Angle = "deg", answer = 0): number
   return value;
 }
 
+/** "1.2300000000" as "1.23", and "1.0000000000" as "1": trailing zeros after the point, and the point if nothing is
+ * left after it. */
+function withoutTrailingZeros(digits: string): string {
+  if (!digits.includes(".")) return digits;
+  let end = digits.length;
+  while (digits[end - 1] === "0") end--;
+  if (digits[end - 1] === ".") end--;
+  return digits.slice(0, end);
+}
+
 /** A result as people write it: up to 12 significant digits, no trailing zeros, and powers of ten only when needed. */
 export function formatNumber(value: number): string {
   if (Object.is(value, -0) || value === 0) return "0";
   const magnitude = Math.abs(value);
   if (magnitude >= 1e15 || magnitude < 1e-9) {
     const [digits, exponent] = value.toExponential(10).split("e");
-    return `${digits.replace(/\.?0+$/, "")}e${exponent.replace("+", "")}`;
+    return `${withoutTrailingZeros(digits)}e${exponent.replace("+", "")}`;
   }
   return String(Number(value.toPrecision(12)));
 }
