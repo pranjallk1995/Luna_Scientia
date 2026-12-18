@@ -1,4 +1,4 @@
-import { BookOpen, Calculator as CalculatorIcon, Library as LibraryIcon, LogOut, NotebookPen, ScrollText } from "lucide-react";
+import { BookOpen, Calculator as CalculatorIcon, LogOut, NotebookPen, ScrollText } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Brand, ForbiddenPage, SignInPage, UnreachablePage } from "./components/Gate";
@@ -11,10 +11,9 @@ import type { Kind } from "./api";
 import { useSession } from "./http";
 import { remember, remembered } from "./lib";
 
-type Section = Kind | "all" | "notes" | "calculator";
+type Section = Kind | "notes" | "calculator";
 const SECTION_KEY = "scientia-section";
 const SECTIONS = [
-  { id: "all", label: "All Entries", icon: LibraryIcon },
   { id: "chapter", label: "Chapters", icon: BookOpen },
   { id: "summary", label: "Summaries", icon: ScrollText },
   { id: "notes", label: "Notes", icon: NotebookPen },
@@ -28,7 +27,7 @@ function Workspace({ logoutUrl, settings }: { logoutUrl: string; settings: Setti
   const [id, setId] = useState(() => entryInHash(location.hash));
   // Kept here, so coming back from an entry finds the same search.
   const [library, setLibrary] = useState(emptyLibrary);
-  const [section, setSection] = useState<Section>(() => remembered(SECTION_KEY, SECTION_IDS, "all"));
+  const [section, setSection] = useState<Section>(() => remembered(SECTION_KEY, SECTION_IDS, "chapter"));
   const choose = (next: Section) => {
     remember(SECTION_KEY, next);
     setSection(next);
@@ -74,7 +73,7 @@ function Workspace({ logoutUrl, settings }: { logoutUrl: string; settings: Setti
       ) : section === "calculator" ? (
         <Calculator />
       ) : (
-        <Library kind={section === "all" ? "" : section} state={library} onChange={setLibrary} />
+        <Library kind={section} state={library} onChange={setLibrary} />
       )}
       <footer className="lv-footer">Luna Scientia{settings.version && ` · v${settings.version}`}</footer>
     </main>
