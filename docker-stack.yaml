@@ -21,7 +21,7 @@ x-update: &update
     delay: 5s
 
 x-ui: &ui
-  image: ghcr.io/pranjallk1995/luna-scientia-ui:${LUNA_IMAGE_TAG:-v1.3.2}
+  image: ghcr.io/pranjallk1995/luna-scientia-ui:${LUNA_IMAGE_TAG:-v1.4.0}
   working_dir: /workspace/ui
   environment:
     LUNA_SSO_INTERNAL_URL: ${LUNA_SSO_INTERNAL_URL:-http://luna-sentia-auth:8000}
@@ -39,7 +39,7 @@ x-ui: &ui
 
 services:
   mcp:
-    image: ghcr.io/pranjallk1995/luna-scientia-mcp:${LUNA_IMAGE_TAG:-v1.3.2}
+    image: ghcr.io/pranjallk1995/luna-scientia-mcp:${LUNA_IMAGE_TAG:-v1.4.0}
     working_dir: /workspace/mcp
     environment:
       DATABASE_URL: postgresql://lunascientia:${POSTGRES_PASSWORD:-lunascientia-dev}@luna-sentia-db:5432/lunascientia

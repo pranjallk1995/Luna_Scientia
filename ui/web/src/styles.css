@@ -1661,6 +1661,7 @@ a {
   margin-top: 2.5rem;
   display: grid;
   gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ls-file {
@@ -1676,6 +1677,7 @@ a {
   padding: 0.5rem 0.6rem 0.5rem 0.8rem;
   font-family: "Source Code Pro Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
+  flex-wrap: wrap;
 }
 
 .ls-file-name {
@@ -1701,6 +1703,7 @@ a {
   gap: 0.9rem;
   padding: 0.9rem;
   border-top: 1px solid var(--lv-border);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ls-nb-input {
@@ -1723,7 +1726,8 @@ a {
 }
 
 .ls-nb-output,
-.ls-nb-image {
+.ls-nb-image,
+.ls-nb-plot {
   margin-left: 3.2rem;
 }
 
@@ -1746,9 +1750,16 @@ a {
   background: #ffffff;
 }
 
+.ls-nb-plot {
+  margin-top: 0.4rem;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: #ffffff;
+}
+
 @media (max-width: 640px) {
   .ls-nb-input { grid-template-columns: minmax(0, 1fr); }
   .ls-nb-count { display: none; }
-  .ls-nb-output, .ls-nb-image { margin-left: 0; }
+  .ls-nb-output, .ls-nb-image, .ls-nb-plot { margin-left: 0; }
   .ls-nb-image { max-width: 100%; }
 }

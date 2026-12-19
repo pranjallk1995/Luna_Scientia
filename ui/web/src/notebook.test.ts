@@ -32,6 +32,22 @@ describe("notebooks", () => {
     ]);
   });
 
+  it("keep a Plotly chart to draw, with its picture for when it cannot be", () => {
+    const type = "application/vnd.plotly.v1+json";
+    const figure = { data: [{ type: "scatter3d" }], layout: { height: 520 }, frames: [{ name: "1" }] };
+    const [cell] = parseNotebook({ cells: [{ cell_type: "code", source: "", outputs: [
+      { output_type: "display_data", data: { [type]: { ...figure, config: { plotlyServerURL: "https://example.com" } }, "image/png": "iVBOR", "text/html": "<script>" } },
+      { output_type: "display_data", data: { [type]: { data: [] } } },
+      { output_type: "display_data", data: { [type]: "broken", "text/plain": "Figure" } },
+    ] }] });
+    expect(cell).toMatchObject({ outputs: [
+      { kind: "plot", figure, still: "data:image/png;base64,iVBOR" },
+      { kind: "plot", figure: { data: [], layout: {} } },
+      { kind: "text", text: "Figure" },
+    ] });
+    expect(JSON.stringify(cell)).not.toContain("example.com");
+  });
+
   it("show errors without terminal colours, and refuse what is not a notebook", () => {
     const [cell] = parseNotebook({ cells: [{ cell_type: "code", source: "", outputs: [
       { output_type: "error", ename: "RuntimeError", evalue: "bad", traceback: ["\u001b[31mline\u001b[0m"] }] }] });

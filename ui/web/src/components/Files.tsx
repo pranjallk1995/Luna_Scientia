@@ -7,11 +7,18 @@ import remarkGfm from "remark-gfm";
 import { useDeleteFile, useFiles, useUploadFile, type EntryFile } from "../api";
 import { request } from "../http";
 import { messageOf } from "../lib";
-import { fileSize, isNotebook, parseNotebook } from "../notebook";
+import { fileSize, isNotebook, parseNotebook, type Output } from "../notebook";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Plot } from "./Plot";
 import { useToast } from "./Toasts";
 
-/** A notebook shown cell by cell as it was saved: its text, code, and what the code printed and drew. Nothing runs. */
+function CellOutput({ output, label }: { output: Output; label: string }) {
+  if (output.kind === "plot") return <Plot figure={output.figure} still={output.still} label={label} />;
+  if (output.kind === "image") return <img className="ls-nb-image" src={output.src} alt={label} loading="lazy" />;
+  return <pre className={output.error ? "ls-nb-output ls-nb-error" : "ls-nb-output"}>{output.text}</pre>;
+}
+
+/** A notebook shown cell by cell as it was saved: its text, code, and what the code printed and drew. None of its code runs. */
 function Notebook({ file }: { file: EntryFile }) {
   const { data: cells, error, isPending } = useQuery({
     queryKey: ["notebook", file.file_id, file.created_at],
@@ -45,11 +52,9 @@ function Notebook({ file }: { file: EntryFile }) {
                 <pre><code>{cell.source}</code></pre>
               </div>
             )}
-            {cell.outputs.map((output, at) =>
-              output.kind === "image"
-                ? <img className="ls-nb-image" key={at} src={output.src} alt={`Output of cell ${cell.count ?? index + 1}`} loading="lazy" />
-                : <pre className={output.error ? "ls-nb-output ls-nb-error" : "ls-nb-output"} key={at}>{output.text}</pre>,
-            )}
+            {cell.outputs.map((output, at) => (
+              <CellOutput key={at} output={output} label={`Output of cell ${cell.count ?? index + 1}`} />
+            ))}
           </div>
         ),
       )}
