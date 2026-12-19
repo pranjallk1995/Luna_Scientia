@@ -1,4 +1,4 @@
-import { BookOpen, Calculator as CalculatorIcon, LogOut, NotebookPen, ScrollText } from "lucide-react";
+import { BookOpen, Calculator as CalculatorIcon, LogOut, NotebookPen } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Brand, ForbiddenPage, SignInPage, UnreachablePage } from "./components/Gate";
@@ -7,15 +7,13 @@ import { emptyLibrary, Library } from "./components/Library";
 import { Notes } from "./components/Notes";
 import { Reader } from "./components/Reader";
 import { entryInHash } from "./format";
-import type { Kind } from "./api";
 import { useSession } from "./http";
 import { remember, remembered } from "./lib";
 
-type Section = Kind | "notes" | "calculator";
+type Section = "chapter" | "notes" | "calculator";
 const SECTION_KEY = "scientia-section";
 const SECTIONS = [
   { id: "chapter", label: "Chapters", icon: BookOpen },
-  { id: "summary", label: "Summaries", icon: ScrollText },
   { id: "notes", label: "Notes", icon: NotebookPen },
   { id: "calculator", label: "Calculator", icon: CalculatorIcon },
 ] as const;
@@ -73,7 +71,8 @@ function Workspace({ logoutUrl, settings }: { logoutUrl: string; settings: Setti
       ) : section === "calculator" ? (
         <Calculator />
       ) : (
-        <Library kind={section} state={library} onChange={setLibrary} />
+        // Every kind, so a stored summary is still found here.
+        <Library kind="" state={library} onChange={setLibrary} />
       )}
       <footer className="lv-footer">Luna Scientia{settings.version && ` · v${settings.version}`}</footer>
     </main>
